@@ -19,8 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.project_kozlova.R
 
 @Composable
 fun TodoCard(
@@ -45,7 +50,11 @@ fun TodoCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF242424)
+                color = Color(0xFF242424),
+                fontSize = 16.sp,
+                fontFamily = FontFamily(
+                    Font(R.font.nunito_sans_extralight, FontWeight.SemiBold)
+                ),
             )
             Switch(
                 checked = isChecked,
