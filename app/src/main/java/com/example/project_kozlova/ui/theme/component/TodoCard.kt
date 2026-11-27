@@ -23,14 +23,17 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun TodoCard(modifier: Modifier = Modifier) {
+fun TodoCard(
+    title: String,
+    modifier: Modifier = Modifier
+) {
     var isChecked by remember { mutableStateOf(true) }
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFFFFF),
-        ),
+            containerColor = Color(0xFFFFFFFF)
+        )
     ) {
         Row(
             modifier = Modifier
@@ -40,7 +43,7 @@ fun TodoCard(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Sales",
+                text = title,
                 style = MaterialTheme.typography.bodyLarge,
                 color = Color(0xFF242424)
             )
@@ -58,10 +61,11 @@ fun TodoCard(modifier: Modifier = Modifier) {
         }
     }
 }
+
 @Preview
 @Composable
 private fun TodoCardPreview() {
     Column(modifier = Modifier.padding(16.dp)) {
-        TodoCard()
+        TodoCard("Sales")
     }
 }
