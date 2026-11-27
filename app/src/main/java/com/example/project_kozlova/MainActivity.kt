@@ -25,22 +25,22 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         //pr19:
         val tokenManager = TokenManager(applicationContext)
-        //pr19:
         setContent {
-            val todoViewModel: TodoViewModel by viewModels {
-                viewModelFactory {
-                    initializer {
-                        TodoViewModel(tokenManager)
-                    }
-                }
-            }
-            val loginViewModel: LoginViewModel by viewModels {
-                viewModelFactory {
-                    initializer {
-                        LoginViewModel(tokenManager, todoViewModel)
-                    }
-                }
-            }
+            //pr19:
+//            val todoViewModel: TodoViewModel by viewModels {
+//                viewModelFactory {
+//                    initializer {
+//                        TodoViewModel(tokenManager)
+//                    }
+//                }
+//            }
+//            val loginViewModel: LoginViewModel by viewModels {
+//                viewModelFactory {
+//                    initializer {
+//                        LoginViewModel(tokenManager, todoViewModel)
+//                    }
+//                }
+//            }
 //            val productsViewModel: ProductsViewModel = viewModel()
 //            productsViewModel.fetchProduct()
             //val recipesViewModel: RecipesViewModel=viewModel()
@@ -64,13 +64,13 @@ class MainActivity : ComponentActivity() {
 //              val authRequest= AuthRequest(identity = "admin@example.com", password = "123456789")
 //             loginViewModel.login(authRequest)
             //pr19:
-            LaunchedEffect(Unit) {
-                val authRequest= AuthRequest(
-                    identity = "admin@example.com",
-                    password = "123456789"
-                )
-                loginViewModel.login(authRequest)
-            }
+//            LaunchedEffect(Unit) {
+//                val authRequest= AuthRequest(
+//                    identity = "admin@example.com",
+//                    password = "123456789"
+//                )
+//                loginViewModel.login(authRequest)
+//            }
 
         }
 

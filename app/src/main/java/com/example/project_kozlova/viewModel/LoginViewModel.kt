@@ -16,10 +16,10 @@ class LoginViewModel(val tokenManager: TokenManager, val todoViewModel: TodoView
              try {
                 val authResponce= RetrofitClient.authService.authWidthPassword(authRequest)
                  //PR19:
-                 authResponce.token?.let{
-                     tokenManager.saveToken(it)
+
+                     tokenManager.saveToken(authResponce.token)
                      todoViewModel.getTodos()
-                 }
+
               //PR18: authResponce.token.let {
                   //token->
 //                  val todoResponce= RetrofitClient.todoService.getTodos(token = "$token")
