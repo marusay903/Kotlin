@@ -36,6 +36,7 @@ fun TodoScreen(
             .fillMaxSize()
             .background(Color(0xFFFAFAFA))
             .statusBarsPadding()
+        //
     ) {
         if (todos.isEmpty()) {
             Text(
