@@ -6,25 +6,46 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.project_kozlova.data.AuthRequest
 import com.example.project_kozlova.data.Recipe
 import com.example.project_kozlova.data.TokenManager
+import com.example.project_kozlova.ui.screens.TodoScreen
 import com.example.project_kozlova.ui.theme.RetrofitClient
+
 import com.example.project_kozlova.viewModel.LoginViewModel
 import com.example.project_kozlova.viewModel.PostViewModel
 import com.example.project_kozlova.viewModel.RecipesViewModel
 import com.example.project_kozlova.viewModel.TodoViewModel
 import com.example.project_kozlova.viewModel.UserViewModel
+import com.example.project_kozlova.ui.theme.screen.LoginScreen
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        //pr19:
+
         val tokenManager = TokenManager(applicationContext)
+
+        val todoViewModel: TodoViewModel by viewModels {
+            viewModelFactory {
+                initializer { TodoViewModel(tokenManager) }
+            }
+        }
+        val loginViewModel: LoginViewModel by viewModels {
+            viewModelFactory {
+                initializer { LoginViewModel(tokenManager, todoViewModel) }
+            }
+        }
         setContent {
             //pr19:
 //            val todoViewModel: TodoViewModel by viewModels {
@@ -71,7 +92,31 @@ class MainActivity : ComponentActivity() {
 //                )
 //                loginViewModel.login(authRequest)
 //            }
+        //pr20:
+//            val tokenManager = remember { TokenManager(applicationContext) }
+//            val todoViewModel = remember { TodoViewModel(tokenManager) }
+//            val loginViewModel = remember { LoginViewModel(tokenManager, todoViewModel) }
+//            LaunchedEffect(Unit) {
+//                loginViewModel.login(
+//                    AuthRequest(
+//                        identity = "admin@example.com",
+//                        password = "123456789"
+//                    )
+//                )
+//            }
+            //TodoScreen(todoViewModel = todoViewModel)
 
+            //pr21:
+            var isAuthorized by rememberSaveable { mutableStateOf(false) }
+
+            if (isAuthorized) {
+                TodoScreen(todoViewModel = todoViewModel)
+            } else {
+                LoginScreen(
+                    loginViewModel = loginViewModel,
+                    onLoginSuccess = { isAuthorized = true }
+                )
+            }
         }
 
     }

@@ -1,0 +1,186 @@
+package com.example.project_kozlova.ui.theme.screen
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.project_kozlova.R
+import com.example.project_kozlova.data.AuthRequest
+import com.example.project_kozlova.ui.theme.*
+import com.example.project_kozlova.ui.theme.component.ActiveInput
+import com.example.project_kozlova.ui.theme.component.PersonalInfo
+import com.example.project_kozlova.ui.theme.component.SignInSignUpButton
+import com.example.project_kozlova.viewModel.LoginUiState
+import com.example.project_kozlova.viewModel.LoginViewModel
+@Composable
+fun LoginScreen(
+    loginViewModel: LoginViewModel,
+    onLoginSuccess: () -> Unit = {}
+) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    val uiState by loginViewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LaunchedEffect(uiState) {
+        when (val state = uiState) {
+            is LoginUiState.Success -> onLoginSuccess()
+            is LoginUiState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+            }
+            else -> Unit
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TextWhite)
+            .padding(horizontal = 30.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.height(65.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(1.dp)
+                    .background(Gray4, RoundedCornerShape(2.dp))
+            )
+            Spacer(modifier = Modifier.width(20.dp))
+            Surface(
+                modifier = Modifier.size(64.dp),
+                shape = CircleShape,
+                border = BorderStroke(1.dp, PrimaryBlack),
+                color = TextWhite
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.group),
+                        contentDescription = "Logo",
+                        tint = PrimaryBlack,
+                        modifier = Modifier.size(width = 34.38.dp, height = 43.08.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(20.dp))
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(1.dp)
+                    .background(Gray4, RoundedCornerShape(2.dp))
+            )
+        }
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        Text(
+            text = buildAnnotatedString {
+                withStyle(
+                    style = SpanStyle(
+                        fontFamily = FontFamily(Font(R.font.merriweather_light)),
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 30.sp,
+                        color = TextSecondary
+                    )
+                ) { append("Hello !\n") }
+                withStyle(
+                    style = SpanStyle(
+                        fontFamily = FontFamily(Font(R.font.merriweather_light)),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp,
+                        letterSpacing = 1.2.sp,
+                        color = PrimaryBlack
+                    )
+                ) { append("WELCOME BACK") }
+            },
+            lineHeight = 45.sp,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(25.dp))
+
+        PersonalInfo(
+            label = "Email",
+            value = email,
+            onValueChange = {
+                email = it
+                loginViewModel.clearError()
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(modifier = Modifier.height(30.dp))
+
+        ActiveInput(
+            label = "Password",
+            value = password,
+            onValueChange = {
+                password = it
+                loginViewModel.clearError()
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (uiState is LoginUiState.Error) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = (uiState as LoginUiState.Error).message,
+                color = Color(0xFFEB5757),
+                fontFamily = FontFamily(Font(R.font.nunito_sans_extralight)),
+                fontSize = 13.sp,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+
+        Spacer(modifier = Modifier.height(40.dp))
+
+        if (uiState is LoginUiState.Loading) {
+            CircularProgressIndicator(color = PrimaryBlack)
+        } else {
+            SignInSignUpButton(
+                text = "Log in",
+                onClick = {
+                    if (email.isBlank() || password.isBlank()) {
+                        Toast.makeText(context, "Заполните Email и пароль", Toast.LENGTH_SHORT).show()
+                    } else {
+                        loginViewModel.login(
+                            AuthRequest(
+                                identity = email.trim(),
+                                password = password
+                            )
+                        )
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 15.dp)
+            )
+        }
+    }
+}
