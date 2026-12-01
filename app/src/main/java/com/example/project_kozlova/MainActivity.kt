@@ -27,6 +27,8 @@ import com.example.project_kozlova.viewModel.RecipesViewModel
 import com.example.project_kozlova.viewModel.TodoViewModel
 import com.example.project_kozlova.viewModel.UserViewModel
 import com.example.project_kozlova.ui.theme.screen.LoginScreen
+import com.example.project_kozlova.viewModel.EditTodoViewModel
+import com.example.project_kozlova.ui.theme.screen.EditScreen
 
 
 class MainActivity : ComponentActivity() {
@@ -44,6 +46,11 @@ class MainActivity : ComponentActivity() {
         val loginViewModel: LoginViewModel by viewModels {
             viewModelFactory {
                 initializer { LoginViewModel(tokenManager, todoViewModel) }
+            }
+        }
+        val editTodoViewModel: EditTodoViewModel by viewModels {
+            viewModelFactory {
+                initializer { EditTodoViewModel(tokenManager) }
             }
         }
         setContent {
@@ -107,18 +114,48 @@ class MainActivity : ComponentActivity() {
             //TodoScreen(todoViewModel = todoViewModel)
 
             //pr21:
-            var isAuthorized by rememberSaveable { mutableStateOf(false) }
+//            var isAuthorized by rememberSaveable { mutableStateOf(false) }
+//
+//            if (isAuthorized) {
+//                TodoScreen(todoViewModel = todoViewModel)
+//            } else {
+//                LoginScreen(
+//                    loginViewModel = loginViewModel,
+//                    onLoginSuccess = { isAuthorized = true }
+//                )
+//            }
+//        }
+//pr21 + pr22:
+        var isAuthorized by rememberSaveable { mutableStateOf(false) }
+        var selectedTodoId by rememberSaveable { mutableStateOf<String?>(null) }
 
-            if (isAuthorized) {
-                TodoScreen(todoViewModel = todoViewModel)
-            } else {
+        when {
+            !isAuthorized -> {
                 LoginScreen(
                     loginViewModel = loginViewModel,
                     onLoginSuccess = { isAuthorized = true }
                 )
             }
+            selectedTodoId != null -> {
+                EditScreen(
+                    todoId = selectedTodoId!!,
+                    editTodoViewModel = editTodoViewModel,
+                    onNavigateBack = {
+                        selectedTodoId = null
+                        todoViewModel.getTodos()
+                    }
+                )
+            }
+            else -> {
+                TodoScreen(
+                    todoViewModel = todoViewModel,
+                    onTodoClick = { todoId ->
+                        selectedTodoId = todoId
+                    }
+                )
+            }
         }
-
+    }
     }
 }
 

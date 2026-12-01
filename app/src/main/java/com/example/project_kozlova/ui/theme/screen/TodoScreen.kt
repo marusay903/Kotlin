@@ -22,12 +22,11 @@ import com.example.project_kozlova.viewModel.TodoViewModel
 @Composable
 fun TodoScreen(
     todoViewModel: TodoViewModel,
+    onTodoClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    // Подписываемся на поток задач из вашей TodoViewModel
     val todos by todoViewModel.todos.collectAsState()
 
-    // При открытии экрана загружаем задачи (если токен уже сохранен)
     LaunchedEffect(Unit) {
         todoViewModel.getTodos()
     }
@@ -61,6 +60,11 @@ fun TodoScreen(
                         todo = item,
                         onCheckedChange = { isChecked ->
                             todoViewModel.onCheckedChange(item, isChecked)
+                        },
+                        onClick = {
+                            if (!item.id.isNullOrBlank()) {
+                                onTodoClick(item.id)
+                            }
                         }
                     )
                 }
@@ -68,6 +72,7 @@ fun TodoScreen(
         }
     }
 }
+
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
 private fun TodoScreenPreview() {

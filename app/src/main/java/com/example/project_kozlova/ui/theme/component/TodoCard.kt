@@ -19,17 +19,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.project_kozlova.R
 import com.example.project_kozlova.data.Todo
 
 @Composable
 fun TodoCard(
     todo: Todo,
     onCheckedChange: (Boolean) -> Unit,
+    onClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -37,7 +41,7 @@ fun TodoCard(
             .fillMaxWidth()
             .defaultMinSize(minHeight = 54.dp)
             .shadow(
-                elevation = 12.dp, // Адаптация Blur 40 / Y 2 из Figma
+                elevation = 12.dp,
                 shape = RoundedCornerShape(4.dp),
                 ambientColor = Color(0xFF8A959E).copy(alpha = 0.2f),
                 spotColor = Color(0xFF8A959E).copy(alpha = 0.2f)
@@ -46,9 +50,10 @@ fun TodoCard(
                 color = Color(0xFFFFFFFF),
                 shape = RoundedCornerShape(4.dp)
             )
+            .clickable { onClick() }
             .padding(
-                start = 15.dp, // Left: 14.76px
-                end = 12.dp,   // 309 - 260.11 - 36.9 = 11.99px
+                start = 15.dp,
+                end = 12.dp,
                 top = 15.dp,
                 bottom = 15.dp
             ),
@@ -60,9 +65,8 @@ fun TodoCard(
             color = Color(0xFF242424),
             fontSize = 16.sp,
             lineHeight = 20.sp,
-            fontWeight = FontWeight.SemiBold, // Weight: 600
-            // Если в проект добавлен шрифт Nunito Sans, раскомментируйте строку ниже:
-            // fontFamily = NunitoSansFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontFamily = FontFamily(Font(R.font.nunito_sans_extralight)),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
@@ -80,7 +84,7 @@ fun TodoCard(
 @Composable
 private fun TodoCardPreview() {
     val isCompleted = remember { androidx.compose.runtime.mutableStateOf(true) }
-    androidx.compose.foundation.layout.Box(
+    Box(
         modifier = Modifier.padding(16.dp)
     ) {
         TodoCard(

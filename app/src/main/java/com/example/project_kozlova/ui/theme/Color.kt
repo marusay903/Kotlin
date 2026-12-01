@@ -14,3 +14,5 @@ val TextWhite = Color(0xFFFFFFFF)
 val TextSecondary = Color(0xFF808080)
 val ShadowColor = Color(0x338A959E)
 val Gray4 = Color(0xFF999999)
+
+val StrokeDivider = Color(0xFFDBDBDB)
