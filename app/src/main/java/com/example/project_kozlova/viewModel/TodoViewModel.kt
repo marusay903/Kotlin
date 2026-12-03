@@ -1,61 +1,70 @@
-package com.example.project_kozlova.viewModel
+package com.example.myapplication.ui.theme.viewModule
 
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.project_kozlova.ui.theme.service.TokenDataStore
 import com.example.project_kozlova.data.Todo
-import com.example.project_kozlova.data.TokenManager
 import com.example.project_kozlova.ui.theme.RetrofitClient
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
+class TodoViewModel: ViewModel() {
 
-//class TodoViewModel(val tokenManager: TokenManager): ViewModel() {
-    // pr19: fun getTodos() {
-    //  viewModelScope.launch {
-    //  try {
-//                val token=tokenManager.tokenFlow().first()
-//                token?.let{
-//                    val todoResponce = RetrofitClient.todoService.getTodos(token)
-//                    for (item in todoResponce.items) {
-//                        Log.d("TodoViewModel", "id: ${item.id} todo: ${item.todo}")
-//                }
-//                }
-//            } catch (ex: Exception) {
-//                Log.d("TodoViewModel", "${ex.message}")
-//            }
-//        }
-//    }
-    //pr20:
-    class TodoViewModel(
-        private val tokenManager: TokenManager? = null,
-        initialTodos: List<Todo> = emptyList()
-    ) : ViewModel() {
+    private val _todo = MutableStateFlow<List<Todo>>(listOf())
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+    private val _updateSuccess = MutableStateFlow(false)
+    val updateSuccess: StateFlow<Boolean> = _updateSuccess.asStateFlow()
+    val todos: StateFlow<List<Todo>> = _todo
+    fun getTodo() {
+        viewModelScope.launch {
+            try {
 
-        private val _todos = MutableStateFlow<List<Todo>>(initialTodos)
-        val todos: StateFlow<List<Todo>> = _todos.asStateFlow()
+                // val auth = RetrofitClient.auth.login(loginRequest)
 
-        fun getTodos() {
-            val manager = tokenManager ?: return
-            viewModelScope.launch {
-                try {
-                    val token = manager.tokenFlow().first()
-                    token?.let {
-                        val todoResponce = RetrofitClient.todoService.getTodos(it)
-                        _todos.value = todoResponce.items
-                    }
-                } catch (ex: Exception) {
-                    Log.d("TodoViewModel", "Ошибка загрузки: ${ex.message}")
+                // val todos = RetrofitClient.todos.getTodos(auth.token)
+                //val token = auth.token
+                //TokenDataStore.saveToken(token)
+                //Log.d("TokenManager", "Токен успешно сохранен!")
+
+                val savedToken = TokenDataStore.getToken()
+                if (savedToken != null) {
+                    val todos = RetrofitClient.todoService.getTodos(savedToken)
+
+                    for (todo in todos.items)
+                        Log.d(
+                            "TodosViewModel", "id - ${todo.id}\n " +
+                                    "todo - ${todo.todo}\n " +
+                                    "completed -${todo.completed}\n " +
+                                    "created - ${todo.created}\n " +
+                                    "updated - ${todo.updated}"
+                        )
                 }
-            }
+            }  catch (ex: Exception){ Log.e("TodoViewModule","${ex.message}") }
         }
-
-        fun onCheckedChange(todo: Todo, newValue: Boolean) {
-            _todos.value = _todos.value.map {
-                if (it.id == todo.id) it.copy(completed = newValue) else it
+    }
+    fun loadTodo(){
+        viewModelScope.launch {
+            try {
+                val savedToken = TokenDataStore.getToken()
+                if (savedToken != null) {
+                    val todos = RetrofitClient.todoService.getTodos(savedToken)
+                    _todo.value = todos.items
+                }
+            }catch (ex: Exception){
+                Log.e("viewModelScope", "${ex.message}")
             }
         }
     }
+
+    fun resetUpdateState() {
+        _updateSuccess.value = false
+        _errorMessage.value = null
+    }
+}

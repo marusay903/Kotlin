@@ -1,37 +1,50 @@
 package com.example.project_kozlova.ui.theme.screen
+
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.ui.theme.viewModule.EditTodoViewModel
 import com.example.project_kozlova.ui.theme.PrimaryBlack
 import com.example.project_kozlova.ui.theme.component.SignInSignUpButton
 import com.example.project_kozlova.ui.theme.component.TodoActive
-import com.example.project_kozlova.viewModel.EditTodoViewModel
+
+
 @Composable
 fun EditScreen(
     todoId: String,
-    editTodoViewModel: EditTodoViewModel,
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    reviewViewModel: EditTodoViewModel = viewModel(),
+    modifier: Modifier = Modifier
 ) {
-    val loadedTodo by editTodoViewModel.todo.collectAsStateWithLifecycle()
-    val isSaved by editTodoViewModel.isSaved.collectAsStateWithLifecycle()
-    val errorMessage by editTodoViewModel.errorMessage.collectAsStateWithLifecycle()
+    val loadedTodo by reviewViewModel.todo.collectAsStateWithLifecycle()
+    val isSaved by reviewViewModel.isSaved.collectAsStateWithLifecycle()
+    val errorMessage by reviewViewModel.errorMessage.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     LaunchedEffect(todoId) {
-        editTodoViewModel.loadTodoById(todoId)
+        reviewViewModel.loadTodoById(todoId)
     }
 
     LaunchedEffect(isSaved) {
         if (isSaved) {
-            editTodoViewModel.resetStates()
+            reviewViewModel.resetStates()
             onNavigateBack()
         }
     }
@@ -39,12 +52,12 @@ fun EditScreen(
     LaunchedEffect(errorMessage) {
         errorMessage?.let { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-            editTodoViewModel.resetStates()
+            reviewViewModel.resetStates()
         }
     }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(Color.White)
             .padding(horizontal = 25.dp),
@@ -57,9 +70,9 @@ fun EditScreen(
         } else {
             TodoActive(
                 value = loadedTodo!!.todo,
-                onValueChange = { editTodoViewModel.changeTodo(loadedTodo!!.copy(todo = it)) },
+                onValueChange = { reviewViewModel.changeTodo(loadedTodo!!.copy(todo = it))},
                 checked = loadedTodo!!.completed,
-                onCheckedChange = { editTodoViewModel.changeTodo(loadedTodo!!.copy(completed = it)) },
+                onCheckedChange = { reviewViewModel.changeTodo(loadedTodo!!.copy(completed = it)) },
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -71,11 +84,17 @@ fun EditScreen(
                     if (loadedTodo!!.todo.isBlank()) {
                         Toast.makeText(context, "Введите текст задачи", Toast.LENGTH_SHORT).show()
                     } else {
-                        editTodoViewModel.saveTodo()
+                        reviewViewModel.saveTodo()
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             )
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun EditScreenPreview() {
+    EditScreen(todoId = "1")
 }

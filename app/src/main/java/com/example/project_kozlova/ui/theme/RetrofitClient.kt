@@ -1,5 +1,6 @@
 package com.example.project_kozlova.ui.theme
 
+import com.example.project_kozlova.ui.theme.service.AuthApiService
 import com.example.project_kozlova.ui.theme.service.AuthService
 import com.example.project_kozlova.ui.theme.service.PostService
 import com.example.project_kozlova.ui.theme.service.ProductService
@@ -36,10 +37,11 @@ object RetrofitClient {
         .addConverterFactory(GsonConverterFactory.create())
         .build()
     val productService: ProductService=retrofit.create(ProductService::class.java)
+    val auth: AuthApiService = retrofit.create(AuthApiService::class.java)
     val recipesService: RecipesService=retrofit.create(RecipesService::class.java)
     val userService: UserService = retrofit.create(UserService::class.java) as UserService
     val postService: PostService=retrofit.create(PostService::class.java)
-
+    val apiuser: UserService = retrofit.create(UserService:: class.java)
     val todoService: TodoService=api.create(TodoService::class.java)
     val authService: AuthService=api.create(AuthService::class.java)
 

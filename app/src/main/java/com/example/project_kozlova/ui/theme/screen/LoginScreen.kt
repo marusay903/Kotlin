@@ -1,15 +1,31 @@
 package com.example.project_kozlova.ui.theme.screen
+
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import com.example.project_kozlova.R
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,21 +37,26 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.project_kozlova.R
-import com.example.project_kozlova.data.AuthRequest
-import com.example.project_kozlova.ui.theme.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.myapplication.ui.theme.viewModule.LoginUiState
+import com.example.myapplication.ui.theme.viewModule.LoginViewModule
+import com.example.project_kozlova.data.LoginQuest
+import com.example.project_kozlova.ui.theme.Gray4
+import com.example.project_kozlova.ui.theme.PrimaryBlack
+import com.example.project_kozlova.ui.theme.TextSecondary
+import com.example.project_kozlova.ui.theme.TextWhite
 import com.example.project_kozlova.ui.theme.component.ActiveInput
 import com.example.project_kozlova.ui.theme.component.PersonalInfo
 import com.example.project_kozlova.ui.theme.component.SignInSignUpButton
-import com.example.project_kozlova.viewModel.LoginUiState
-import com.example.project_kozlova.viewModel.LoginViewModel
+
 @Composable
 fun LoginScreen(
-    loginViewModel: LoginViewModel,
-    onLoginSuccess: () -> Unit = {}
+    onLoginSuccess: () -> Unit = {},
+    loginViewModel: LoginViewModule = viewModel()
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -45,7 +66,9 @@ fun LoginScreen(
 
     LaunchedEffect(uiState) {
         when (val state = uiState) {
-            is LoginUiState.Success -> onLoginSuccess()
+            is LoginUiState.Success -> {
+                onLoginSuccess()
+            }
             is LoginUiState.Error -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
             }
@@ -106,9 +129,12 @@ fun LoginScreen(
                         fontFamily = FontFamily(Font(R.font.merriweather_light)),
                         fontWeight = FontWeight.Normal,
                         fontSize = 30.sp,
+                        letterSpacing = 0.sp,
                         color = TextSecondary
                     )
-                ) { append("Hello !\n") }
+                ) {
+                    append("Hello !\n")
+                }
                 withStyle(
                     style = SpanStyle(
                         fontFamily = FontFamily(Font(R.font.merriweather_light)),
@@ -117,7 +143,9 @@ fun LoginScreen(
                         letterSpacing = 1.2.sp,
                         color = PrimaryBlack
                     )
-                ) { append("WELCOME BACK") }
+                ) {
+                    append("WELCOME BACK")
+                }
             },
             lineHeight = 45.sp,
             modifier = Modifier.fillMaxWidth()
@@ -127,7 +155,7 @@ fun LoginScreen(
 
         PersonalInfo(
             label = "Email",
-            value = email,
+            value = email,//"kozlov@example.com",
             onValueChange = {
                 email = it
                 loginViewModel.clearError()
@@ -139,7 +167,7 @@ fun LoginScreen(
 
         ActiveInput(
             label = "Password",
-            value = password,
+            value = password,//"admin123"
             onValueChange = {
                 password = it
                 loginViewModel.clearError()
@@ -169,12 +197,11 @@ fun LoginScreen(
                     if (email.isBlank() || password.isBlank()) {
                         Toast.makeText(context, "Заполните Email и пароль", Toast.LENGTH_SHORT).show()
                     } else {
-                        loginViewModel.login(
-                            AuthRequest(
-                                identity = email.trim(),
-                                password = password
-                            )
+                        val request = LoginQuest(
+                            identity = email.trim(),
+                            password = password
                         )
+                        loginViewModel.loginTodo(request)
                     }
                 },
                 modifier = Modifier
@@ -183,4 +210,10 @@ fun LoginScreen(
             )
         }
     }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+fun LoginScreenPreview() {
+    LoginScreen()
 }

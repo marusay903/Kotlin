@@ -5,30 +5,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.example.project_kozlova.data.AuthRequest
-import com.example.project_kozlova.data.Recipe
 import com.example.project_kozlova.data.TokenManager
-import com.example.project_kozlova.ui.screens.TodoScreen
-import com.example.project_kozlova.ui.theme.RetrofitClient
-
-import com.example.project_kozlova.viewModel.LoginViewModel
-import com.example.project_kozlova.viewModel.PostViewModel
-import com.example.project_kozlova.viewModel.RecipesViewModel
-import com.example.project_kozlova.viewModel.TodoViewModel
-import com.example.project_kozlova.viewModel.UserViewModel
-import com.example.project_kozlova.ui.theme.screen.LoginScreen
-import com.example.project_kozlova.viewModel.EditTodoViewModel
-import com.example.project_kozlova.ui.theme.screen.EditScreen
+import com.example.project_kozlova.ui.theme.screen.AppNavigation
+import com.example.project_kozlova.ui.theme.screen.Routes
 
 
 class MainActivity : ComponentActivity() {
@@ -36,23 +23,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val tokenManager = TokenManager(applicationContext)
-
-        val todoViewModel: TodoViewModel by viewModels {
-            viewModelFactory {
-                initializer { TodoViewModel(tokenManager) }
-            }
-        }
-        val loginViewModel: LoginViewModel by viewModels {
-            viewModelFactory {
-                initializer { LoginViewModel(tokenManager, todoViewModel) }
-            }
-        }
-        val editTodoViewModel: EditTodoViewModel by viewModels {
-            viewModelFactory {
-                initializer { EditTodoViewModel(tokenManager) }
-            }
-        }
         setContent {
             //pr19:
 //            val todoViewModel: TodoViewModel by viewModels {
@@ -125,37 +95,22 @@ class MainActivity : ComponentActivity() {
 //                )
 //            }
 //        }
-//pr21 + pr22:
-        var isAuthorized by rememberSaveable { mutableStateOf(false) }
-        var selectedTodoId by rememberSaveable { mutableStateOf<String?>(null) }
+        //pr21 - pr22:
+//      AppNavigation(
+//                loginViewModel = loginViewModel,
+//                todoViewModel = todoViewModel,
+//                editTodoViewModel = editTodoViewModel,
+//                userViewModel = userViewModel,
+//                modifier = Modifier.fillMaxSize(),
+//                startDestination = Routes.LOGIN
+//            )
+            //pr23-24:
+            AppNavigation(
+                modifier = Modifier.fillMaxSize(),
+                startDestination = Routes.LOGIN
+            )
 
-        when {
-            !isAuthorized -> {
-                LoginScreen(
-                    loginViewModel = loginViewModel,
-                    onLoginSuccess = { isAuthorized = true }
-                )
-            }
-            selectedTodoId != null -> {
-                EditScreen(
-                    todoId = selectedTodoId!!,
-                    editTodoViewModel = editTodoViewModel,
-                    onNavigateBack = {
-                        selectedTodoId = null
-                        todoViewModel.getTodos()
-                    }
-                )
-            }
-            else -> {
-                TodoScreen(
-                    todoViewModel = todoViewModel,
-                    onTodoClick = { todoId ->
-                        selectedTodoId = todoId
-                    }
-                )
-            }
         }
-    }
-    }
+ }
 }
 
