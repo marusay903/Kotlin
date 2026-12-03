@@ -1,6 +1,6 @@
 package com.example.project_kozlova.ui.theme.service
 
-import com.example.myapplication.data.service.TokenDataStore
+
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.Response

@@ -1,6 +1,7 @@
 package com.example.project_kozlova.data
 
-import com.example.myapplication.data.service.TokenDataStore
+
+import com.example.project_kozlova.ui.theme.service.TokenDataStore
 
 class DataRepository (
     private val apiService: ApiService,
